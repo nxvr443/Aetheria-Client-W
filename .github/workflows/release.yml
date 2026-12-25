@@ -57,13 +57,26 @@ jobs:
           wails build -clean -platform windows/amd64
           Copy-Item "build/bin/aetheria-desktop.exe" "$env:GITHUB_WORKSPACE/dist/Aetheria-Desktop.exe" -Force
 
+      - name: Download official signed wintun.dll (amd64)
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP/wintun-0.14.1.zip"
+          Invoke-WebRequest -Uri "https://www.wintun.net/builds/wintun-0.14.1.zip" -OutFile $zip -UseBasicParsing
+          $expected = "07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51"
+          $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $expected) {
+            throw "wintun SHA256 mismatch: expected $expected, got $actual"
+          }
+          Expand-Archive -Path $zip -DestinationPath "$env:RUNNER_TEMP/wintun" -Force
+          Copy-Item "$env:RUNNER_TEMP/wintun/wintun/bin/amd64/wintun.dll" "$env:GITHUB_WORKSPACE/dist/wintun.dll" -Force
+
       - name: Package release archive and checksums
         shell: pwsh
         working-directory: dist
         run: |
           $tag = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "dev" }
           $zipName = "Aetheria-Client-W-$tag-windows-amd64.zip"
-          Compress-Archive -Path "Aetheria-Desktop.exe", "aetheria.exe" -DestinationPath $zipName -Force
+          Compress-Archive -Path "Aetheria-Desktop.exe", "aetheria.exe", "wintun.dll" -DestinationPath $zipName -Force
           $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
           "$hash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii -NoNewline
 
