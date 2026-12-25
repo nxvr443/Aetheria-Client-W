@@ -1,0 +1,26 @@
+# Runtime configs & profiles
+profiles.json
+routing.json
+runtime-config.yaml
+config.yaml
+config-tun.yaml
+test-proxy.yaml
+traces/
+*.bak
+*.old
+*~
+
+# Build outputs & dependencies (keep build/appicon.png & build/windows/)
+build/bin/
+frontend/node_modules/
+frontend/dist/
+dist/
+*.exe
+*.dll
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

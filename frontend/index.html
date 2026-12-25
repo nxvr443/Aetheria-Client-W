@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aetheria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+
+  <!-- Double-Bezel Outer Shell -->
+  <div class="app-shell" id="appShell">
+    
+    <!-- Concentric Inner Core -->
+    <div class="app-inner">
+      <div class="ambient-glow"></div>
+
+      <!-- Top Header (Draggable) -->
+      <div class="header">
+        <div class="brand">
+          <div class="logo-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #38bdf8;">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              Aetheria
+              <span class="stealth-pill">WebRTC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="btnLangToggle" title="Language (EN / RU / 中文)" data-i18n-title="btn_lang_title"><span style="font-size:10px; font-weight:700; letter-spacing:0.5px;" id="lblLang">EN</span></button>
+          <button class="icon-btn" id="btnRouting" title="Routing & Bypass Studio" data-i18n-title="btn_routing_title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnMinimize" title="Minimize to Tray" data-i18n-title="btn_min_title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="icon-btn close" id="btnClose" title="Close to Tray" data-i18n-title="btn_close_title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="mode-switcher">
+        <button class="mode-tab active" id="tabTun">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/></svg>
+          <span data-i18n="mode_tun">Full TUN Mode</span>
+        </button>
+        <button class="mode-tab" id="tabProxy">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span data-i18n="mode_proxy">System Proxy</span>
+        </button>
+      </div>
+
+      <!-- Hero Power Button -->
+      <div class="hero-section">
+        <div class="power-outer" id="powerBtn">
+          <div class="power-ring"></div>
+          <div class="power-inner">
+            <svg class="power-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+              <line x1="12" y1="2" x2="12" y2="12"></line>
+            </svg>
+          </div>
+        </div>
+
+        <div class="status-text" id="statusTitle">
+          <span class="status-dot"></span>
+          <span data-i18n="status_disconnected">Disconnected</span>
+        </div>
+        <div class="status-sub" id="statusSub" data-i18n="status_ready">Ready to camouflage</div>
+      </div>
+
+      <!-- Metrics & Live Sparkline Graph -->
+      <div class="metrics-card">
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-label">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="3"><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="down_label">Download</span>
+            </span>
+            <span class="stat-value down" id="downSpeed">0.0 KB/s</span>
+          </div>
+          <div class="stat-item" style="text-align: right;">
+            <span class="stat-label" style="justify-content: flex-end;">
+              <span data-i18n="up_label">Upload</span>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="3"><polyline points="17 14 12 9 7 14"/><line x1="12" y1="9" x2="12" y2="21"/></svg>
+            </span>
+            <span class="stat-value up" id="upSpeed">0.0 KB/s</span>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="speedChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Active Server Node Card -->
+      <div class="node-card" id="nodeCard">
+        <div class="node-info">
+          <span class="node-flag" id="nodeFlag">⚡</span>
+          <div class="node-texts">
+            <div class="node-name" id="nodeName" data-i18n="node_none">No server selected</div>
+            <div class="node-meta" id="nodeMeta" data-i18n="node_prompt">Click to paste aetheria://</div>
+          </div>
+        </div>
+        <div class="node-actions">
+          <button class="node-icon-btn" id="btnQuickImport" title="Paste link from clipboard" data-i18n-title="btn_paste_clip">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+          </button>
+          <div class="node-ping" id="nodePing">
+            <svg width="7" height="7" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            <span id="nodePingVal">—</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Debug Studio Edition Shell (Shown only when -tags debug) -->
+  <div class="debug-shell hidden" id="debugShell">
+    <div class="dbg-topbar">
+      <div class="dbg-brand">
+        <div class="dbg-logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: #00f2fe;">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="dbg-title-group">
+          <div class="dbg-title">
+            Aetheria <span class="dbg-badge">DEBUG STUDIO</span>
+          </div>
+          <div class="dbg-sub" id="dbgCoreBadge">core: initializing...</div>
+        </div>
+      </div>
+
+      <div class="dbg-topbar-right">
+        <div class="dbg-conn-pill" id="dbgConnPill">
+          <span class="dbg-conn-dot"></span>
+          <span id="dbgConnText" data-i18n="dbg_waiting">Standby</span>
+        </div>
+        <div class="dbg-win-controls">
+          <button class="icon-btn" id="dbgBtnLangToggle" title="Language" data-i18n-title="btn_lang_title"><span style="font-size:10px; font-weight:700;" id="dbgLblLang">EN</span></button>
+          <button class="icon-btn" id="dbgBtnRouting" title="Routing & Bypass Studio" data-i18n-title="btn_routing_title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+            </svg>
+          </button>
+          <button class="icon-btn" id="dbgBtnMin" title="Minimize" data-i18n-title="btn_min_title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button class="icon-btn" id="dbgBtnMax" title="Maximize" data-i18n-title="btn_max_title">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            </svg>
+          </button>
+          <button class="icon-btn close" id="dbgBtnClose" title="Close" data-i18n-title="btn_close_title">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dbg-workspace">
+      <aside class="dbg-sidebar">
+        <!-- Session Control Card -->
+        <section class="dbg-card">
+          <div class="dbg-card-label">
+            <span data-i18n="dbg_session_card">Session & Node</span>
+            <span class="dbg-mono-dim" id="dbgModeTag">TUN</span>
+          </div>
+
+          <div class="dbg-mode-tabs">
+            <button class="dbg-mode-tab active" data-dbg-mode="tun" data-i18n="mode_tun">Full TUN Mode</button>
+            <button class="dbg-mode-tab" data-dbg-mode="proxy" data-i18n="mode_proxy">System Proxy</button>
+          </div>
+
+          <button class="dbg-node-btn" id="dbgNodeCard" type="button">
+            <div class="dbg-node-flag" id="dbgNodeFlag">🌐</div>
+            <div class="dbg-node-info">
+              <div class="dbg-node-name" id="dbgNodeName" data-i18n="node_none">No server selected</div>
+              <div class="dbg-node-endpoint" id="dbgNodeEndpoint" data-i18n="node_prompt">Click to paste aetheria://</div>
+            </div>
+            <span class="dbg-node-chevron">▾</span>
+          </button>
+
+          <button class="dbg-connect-btn" id="dbgConnectBtn" type="button">
+            <span class="dbg-btn-dot"></span>
+            <span id="dbgConnectText" data-i18n="dbg_connect_btn">Connect & Capture Dump</span>
+          </button>
+
+          <!-- Persistent Inline Error Banner -->
+          <div class="dbg-error-banner hidden" id="dbgErrorBanner">
+            <div class="dbg-err-content">
+              <span class="dbg-err-icon">⚠️</span>
+              <span class="dbg-err-text" id="dbgErrorText" data-i18n="dbg_err_title">Connection Error</span>
+            </div>
+            <button class="dbg-err-close" id="dbgBtnCloseErr" type="button" title="Dismiss">✕</button>
+          </div>
+
+          <div class="dbg-session-stats">
+            <div class="dbg-sstat">
+              <span>↓ RX</span>
+              <strong id="dbgStatDown">0.0 KB/s</strong>
+            </div>
+            <div class="dbg-sstat">
+              <span>↑ TX</span>
+              <strong id="dbgStatUp">0.0 KB/s</strong>
+            </div>
+            <div class="dbg-sstat">
+              <span data-i18n="time_label">Time</span>
+              <strong id="dbgStatTime">00:00</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wire Tracer Config Card -->
+        <section class="dbg-card">
+          <div class="dbg-card-label">
+            <span>Live Wire Tracer</span>
+            <label class="dbg-switch" title="Enable STUN/DTLS/SRTP capture" data-i18n-title="dbg_live_tracer">
+              <input type="checkbox" id="dbgTraceToggle" checked />
+              <span class="dbg-switch-track"></span>
+            </label>
+          </div>
+
+          <div class="dbg-field-row">
+            <span data-i18n="dbg_pkt_limit">Packet Limit</span>
+            <select id="dbgMaxPackets" class="dbg-select">
+              <option value="250">250 pkt</option>
+              <option value="500">500 pkt</option>
+              <option value="1000">1 000 pkt</option>
+              <option value="2500">2 500 pkt</option>
+              <option value="3000" selected>3 000 pkt</option>
+              <option value="0">Unlimited (up to 5000)</option>
+            </select>
+          </div>
+
+          <div class="dbg-trace-path-box" id="dbgTracePath" title="Click to copy path" data-i18n="dbg_waiting_session">
+            Waiting for session startup...
+          </div>
+
+          <div class="dbg-actions-grid">
+            <button class="dbg-btn-sec" id="dbgBtnOpenLog" type="button" data-i18n="dbg_open_log">Open .log</button>
+            <button class="dbg-btn-sec" id="dbgBtnOpenFolder" type="button" data-i18n="dbg_open_folder">Folder traces\</button>
+            <button class="dbg-btn-sec dbg-btn-span" id="dbgBtnSaveDesktop" type="button" data-i18n="dbg_save_desktop">Save Dump to Desktop</button>
+          </div>
+        </section>
+
+        <!-- Saved Trace History -->
+        <section class="dbg-card dbg-card-grow">
+          <div class="dbg-card-label">
+            <span data-i18n="dbg_saved_dumps">Saved Dumps</span>
+            <span class="dbg-mono-dim" id="dbgSavedCount">0</span>
+          </div>
+          <div class="dbg-traces-list" id="dbgSavedTraces">
+            <div class="dbg-empty-sm" data-i18n="dbg_no_dumps">No files in traces\ yet</div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="dbg-main">
+        <!-- Handshake Stages + Wire KPIs -->
+        <section class="dbg-telemetry-bar">
+          <div class="dbg-stages" id="dbgStages">
+            <span class="dbg-stage" id="dbgStageStun">STUN/ICE</span>
+            <span class="dbg-stage" id="dbgStageCh">DTLS ClientHello</span>
+            <span class="dbg-stage" id="dbgStageHvr">HelloVerifyReq</span>
+            <span class="dbg-stage" id="dbgStageCert">ClientCert</span>
+            <span class="dbg-stage" id="dbgStageSrtp">SRTP/SRTCP</span>
+          </div>
+
+          <div class="dbg-kpi-strip">
+            <div class="dbg-kpi">
+              <span class="dbg-kpi-lbl">Packets</span>
+              <strong class="dbg-kpi-val" id="dbgKpiPackets">0</strong>
+            </div>
+            <div class="dbg-kpi">
+              <span class="dbg-kpi-lbl">Wire Volume</span>
+              <strong class="dbg-kpi-val" id="dbgKpiBytes">0 B</strong>
+            </div>
+            <div class="dbg-kpi">
+              <span class="dbg-kpi-lbl">Opus / VP8 / SRTCP</span>
+              <strong class="dbg-kpi-val" id="dbgKpiMedia">0 / 0 / 0</strong>
+            </div>
+            <div class="dbg-kpi">
+              <span class="dbg-kpi-lbl">Mean / Agg H(X)</span>
+              <strong class="dbg-kpi-val" id="dbgKpiEntropy">—</strong>
+            </div>
+            <div class="dbg-kpi">
+              <span class="dbg-kpi-lbl">Time Window</span>
+              <strong class="dbg-kpi-val" id="dbgKpiDuration">0.0 ms</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inspector Navigation Tabs + Toolbar -->
+        <div class="dbg-tabs-bar">
+          <div class="dbg-tabs">
+            <button class="dbg-tab active" data-dbg-tab="packets" data-i18n="dbg_tab_packets">Wire Packets</button>
+            <button class="dbg-tab" data-dbg-tab="dump" data-i18n="dbg_tab_dump">Formatted Dump</button>
+            <button class="dbg-tab" data-dbg-tab="logs" data-i18n="dbg_tab_logs">Core Logs</button>
+          </div>
+
+          <div class="dbg-toolbar" id="dbgPacketFilters">
+            <button class="dbg-filter active" data-filter="all" data-i18n="dbg_filter_all">All</button>
+            <button class="dbg-filter" data-filter="control">STUN / DTLS</button>
+            <button class="dbg-filter" data-filter="opus">Opus</button>
+            <button class="dbg-filter" data-filter="vp8">VP8</button>
+            <button class="dbg-filter" data-filter="srtcp">SRTCP</button>
+            <span class="dbg-mono-dim" id="dbgFilterCount">0</span>
+          </div>
+
+          <div class="dbg-toolbar hidden" id="dbgDumpTools">
+            <button class="dbg-btn-mini" id="dbgBtnRefreshDump" type="button" data-i18n="dbg_refresh">Refresh</button>
+            <button class="dbg-btn-mini" id="dbgBtnCopyDump" type="button" data-i18n="dbg_copy">Copy</button>
+            <button class="dbg-btn-mini" id="dbgBtnOpenFullDump" type="button" data-i18n="dbg_open_editor">Open in Editor</button>
+          </div>
+
+          <div class="dbg-toolbar hidden" id="dbgLogsTools">
+            <button class="dbg-btn-mini" id="dbgBtnClearLogs" type="button" data-i18n="dbg_clear">Clear</button>
+          </div>
+        </div>
+
+        <!-- Inspector Panes -->
+        <div class="dbg-panes">
+          <div class="dbg-pane" id="dbgPanePackets">
+            <div class="dbg-table-wrap">
+              <table class="dbg-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>t (ms)</th>
+                    <th>Dir</th>
+                    <th>Flow</th>
+                    <th>Proto</th>
+                    <th>Wire Dissection</th>
+                    <th>Size</th>
+                    <th>H(X)</th>
+                  </tr>
+                </thead>
+                <tbody id="dbgPacketsBody">
+                  <tr>
+                    <td colspan="8" class="dbg-empty-cell" data-i18n="dbg_empty_packets">Connect to server or choose a saved dump on the left to see live STUN / DTLS / SRTP / SRTCP dissection.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="dbg-pane hidden" id="dbgPaneDump">
+            <pre class="dbg-dump-pre" id="dbgDumpPre" data-i18n="dbg_empty_dump">Formatted dump is currently empty. Start a session with Live Wire Tracer enabled or select a file on the left.</pre>
+          </div>
+
+          <div class="dbg-pane hidden" id="dbgPaneLogs">
+            <div class="dbg-logs-list" id="dbgLogsList">
+              <div class="dbg-empty-sm" data-i18n="dbg_empty_logs">No core logs yet.</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Servers & Link Management Sheet -->
+  <div class="modal-backdrop hidden" id="nodesModal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span data-i18n="modal_servers_title">Servers & Links</span>
+        </div>
+        <button class="icon-btn-sm" id="btnCloseModal" title="Close" data-i18n-title="modal_close">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Add / Paste Form -->
+      <div class="import-bar">
+        <input type="text" id="inputUri" class="import-input" placeholder="aetheria:// or hy2://..." data-i18n-ph="modal_input_ph" spellcheck="false" autocomplete="off" />
+        <button class="import-btn" id="btnImportSubmit" title="Add" data-i18n-title="modal_add_btn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+
+      <button class="clipboard-action-btn" id="btnModalClipboard">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+        </svg>
+        <span data-i18n="modal_btn_clipboard">Paste from Clipboard</span>
+      </button>
+
+      <!-- Scrollable Profiles List -->
+      <div class="profiles-scroll" id="profilesList">
+        <!-- Dynamic profile items rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Aetheria Modern Settings & Routing Studio -->
+  <div class="happ-settings-shell hidden" id="happSettingsShell">
+    
+    <!-- Clean Minimalist Header -->
+    <div class="aeth-settings-header">
+      <div class="header-left">
+        <button class="btn-back-dialer" id="btnHappBack" title="Back" data-i18n-title="nav_back_connect">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          <span data-i18n="nav_back_connect">Back to Connection</span>
+        </button>
+      </div>
+
+      <!-- Centered Segmented Control -->
+      <div class="header-center">
+        <div class="segmented-control">
+          <button class="seg-btn active" id="tabRoutingRules">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span data-i18n="tab_routing_rules">Routing</span>
+          </button>
+          <button class="seg-btn" id="tabPerApp">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+            <span data-i18n="tab_per_app">App Bypass</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="icon-btn-sm" id="btnHappLangToggle" title="Language" data-i18n-title="btn_lang_title" style="margin-right:6px;"><span style="font-size:10px; font-weight:700;" id="lblHappLang">EN</span></button>
+        <button class="btn-save-primary" id="btnHappSave" title="Save" data-i18n-title="btn_save">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-i18n="btn_save">Save</span>
+        </button>
+        <button class="icon-btn-sm" id="btnHappMinimize" title="Minimize" data-i18n-title="btn_min_title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="icon-btn-sm danger" id="btnHappClose" title="Close" data-i18n-title="btn_close_title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Body Content Area -->
+    <div class="aeth-settings-body">
+      
+      <!-- TAB 1: ROUTING MAIN (Schema v2) -->
+      <div class="aeth-view" id="pageRoutingMain">
+        <!-- Routing Mode Selector -->
+        <div class="aeth-section-label" data-i18n="routing_mode_title">Routing Mode</div>
+        <div class="aeth-modes-row aeth-routing-modes-row">
+          <label class="mode-select-card" for="radModeGlobal">
+            <input type="radio" name="routingMode" id="radModeGlobal" value="global" checked>
+            <div class="mode-radio-circle"></div>
+            <div class="mode-texts">
+              <div class="mode-name" data-i18n="routing_mode_global_name">Global</div>
+              <div class="mode-desc" data-i18n="routing_mode_global_desc">All traffic routes through VPN except enabled bypass presets and Direct rules.</div>
+            </div>
+          </label>
+
+          <label class="mode-select-card" for="radModeRule">
+            <input type="radio" name="routingMode" id="radModeRule" value="rule">
+            <div class="mode-radio-circle"></div>
+            <div class="mode-texts">
+              <div class="mode-name" data-i18n="routing_mode_rule_name">Rule-based</div>
+              <div class="mode-desc" data-i18n="routing_mode_rule_desc">Traffic matches custom rules and presets in the selected evaluation order.</div>
+            </div>
+          </label>
+
+          <label class="mode-select-card" for="radModeDirect">
+            <input type="radio" name="routingMode" id="radModeDirect" value="direct">
+            <div class="mode-radio-circle"></div>
+            <div class="mode-texts">
+              <div class="mode-name" data-i18n="routing_mode_direct_name">Direct</div>
+              <div class="mode-desc" data-i18n="routing_mode_direct_desc">All traffic goes directly unless matched by a Proxy rule.</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Order Selector -->
+        <div class="aeth-row-card" style="margin-top: 14px; margin-bottom: 18px;">
+          <div class="row-card-texts">
+            <div class="row-title" data-i18n="rule_order_title">Rule Evaluation Order</div>
+            <div class="row-sub" data-i18n="rule_order_sub">Priority order when matching domains, IPs, and processes</div>
+          </div>
+          <select class="aeth-select" id="selRuleOrder">
+            <option value="block_direct_proxy" data-i18n="order_block_direct_proxy">Block → Direct → Proxy</option>
+            <option value="block_proxy_direct" data-i18n="order_block_proxy_direct">Block → Proxy → Direct</option>
+          </select>
+        </div>
+
+        <!-- Opt-in Presets -->
+        <div class="aeth-section-label" data-i18n="presets_title">Built-in Presets (Opt-in)</div>
+        <div class="aeth-presets-grid" id="routingPresetsGrid">
+          <!-- Rendered dynamically from GetRoutingPresets() -->
+        </div>
+
+        <!-- Custom Rules Section -->
+        <div class="aeth-rules-header-row">
+          <div class="aeth-section-label" style="margin-bottom: 0;">
+            <span data-i18n="rules_title">Custom Rules</span>
+            <span class="aeth-rules-count-badge" id="rulesCountBadge">0 rules</span>
+          </div>
+          <div class="aeth-filter-group" id="ruleFilterGroup">
+            <button type="button" class="aeth-filter-chip active" data-rule-filter="all" data-i18n="filter_all">All</button>
+            <button type="button" class="aeth-filter-chip" data-rule-filter="direct" data-i18n="filter_direct">Direct</button>
+            <button type="button" class="aeth-filter-chip" data-rule-filter="proxy" data-i18n="filter_proxy">Proxy</button>
+            <button type="button" class="aeth-filter-chip" data-rule-filter="block" data-i18n="filter_block">Block</button>
+          </div>
+        </div>
+
+        <!-- Add / Edit Rule Form -->
+        <div class="aeth-rule-form" id="ruleForm">
+          <select class="aeth-select aeth-rule-type" id="ruleInputType">
+            <option value="domain" data-i18n="rule_type_domain">Domain</option>
+            <option value="domain_suffix" data-i18n="rule_type_domain_suffix">Suffix</option>
+            <option value="domain_keyword" data-i18n="rule_type_domain_keyword">Keyword</option>
+            <option value="cidr" data-i18n="rule_type_cidr">CIDR</option>
+            <option value="ip" data-i18n="rule_type_ip">IP</option>
+            <option value="process" data-i18n="rule_type_process">Process</option>
+          </select>
+          <input type="text" class="aeth-rule-input" id="ruleInputValue" placeholder="example.com, 10.0.0.0/8, app.exe..." data-i18n-ph="rule_value_ph" spellcheck="false" autocomplete="off">
+          <select class="aeth-select aeth-rule-action" id="ruleInputAction">
+            <option value="direct" data-i18n="rule_action_direct">Direct</option>
+            <option value="proxy" data-i18n="rule_action_proxy">Proxy</option>
+            <option value="block" data-i18n="rule_action_block">Block</option>
+          </select>
+          <input type="text" class="aeth-rule-comment" id="ruleInputComment" placeholder="Optional note..." data-i18n-ph="rule_comment_ph" autocomplete="off">
+          <button type="button" class="btn-rule-submit" id="btnRuleSubmit" data-i18n="rule_add_btn">Add Rule</button>
+          <button type="button" class="btn-rule-cancel hidden" id="btnRuleCancelEdit" data-i18n="rule_cancel_btn">Cancel</button>
+        </div>
+        <div class="aeth-rule-error hidden" id="ruleValidationError"></div>
+        <div class="aeth-rule-note hidden" id="ruleBlockNote" data-i18n="rule_block_note">Note: Block rules are validated and saved, but the current core binary does not enforce ACL blocking in TUN/proxy mode.</div>
+
+        <!-- Structured Rules List -->
+        <div class="aeth-rules-list" id="routingRulesList">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB 2: PER-APP ROUTING -->
+      <div class="aeth-view hidden" id="pagePerApp">
+        <div class="aeth-section-label" data-i18n="per_app_title">Split Tunneling Mode</div>
+        <div class="aeth-modes-row aeth-modes-row-2">
+          
+          <label class="mode-select-card" for="radAppDefault">
+            <input type="radio" name="perAppMode" id="radAppDefault" value="default" checked>
+            <div class="mode-radio-circle"></div>
+            <div class="mode-texts">
+              <div class="mode-name" data-i18n="app_mode_default_name">All Applications</div>
+              <div class="mode-desc" data-i18n="app_mode_default_desc">Default. All Windows network traffic follows your routing mode and rules.</div>
+            </div>
+          </label>
+
+          <label class="mode-select-card" for="radAppDirect">
+            <input type="radio" name="perAppMode" id="radAppDirect" value="direct">
+            <div class="mode-radio-circle"></div>
+            <div class="mode-texts">
+              <div class="mode-name" data-i18n="app_mode_direct_name">Selected apps — DIRECT</div>
+              <div class="mode-desc" data-i18n="app_mode_direct_desc">Traffic from selected executables bypasses VPN directly through your ISP in TUN mode.</div>
+            </div>
+          </label>
+
+        </div>
+
+        <div class="aeth-section-label" style="margin-top: 24px;" data-i18n="apps_list_title">Selected Applications</div>
+        <div class="aeth-apps-container" id="happAppList">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="aeth-add-app-bar">
+          <button class="btn-browse-exe" id="btnPickAppFile">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btn_browse_exe">Browse .exe via File Explorer...</span>
+          </button>
+          
+          <div class="manual-input-box">
+            <input type="text" class="input-exe-name" id="inputManualApp" placeholder="or type process name: telegram.exe, cs2.exe..." data-i18n-ph="manual_app_ph" />
+            <button class="btn-add-manual" id="btnManualAddApp" data-i18n="btn_add_manual">+ Add</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Floating Feedback Toast -->
+  <div class="toast-pill hidden" id="toastPill">
+    <span class="toast-dot"></span>
+    <span id="toastMsg" data-i18n="toast_node_added">Node Added</span>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
