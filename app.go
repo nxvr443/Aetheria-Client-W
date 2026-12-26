@@ -5,8 +5,10 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 	"os"
 	"os/exec"
@@ -109,6 +111,10 @@ type App struct {
 	currUp            string
 	currDownBps       float64
 	currUpBps         float64
+	currPing          int
+	lastPingCheck     time.Time
+	pingInFlight      bool
+	windowVisible     bool
 	trayStatusItem    *systray.MenuItem
 	trayToggleItem    *systray.MenuItem
 	trayQuitOnce      sync.Once
@@ -136,6 +142,7 @@ func NewApp() *App {
 		currDown:             "0.0 KB/s",
 		currUp:               "0.0 KB/s",
 		lastCheck:            time.Now(),
+		windowVisible:        true,
 		traceEnabled:         isDebugEdition,
 		traceMaxPackets:      3000,
 		dynamicallyRoutedIPs: make(map[string]bool),
@@ -189,6 +196,10 @@ func (a *App) initTray() {
 			for {
 				select {
 				case <-mShow.ClickedCh:
+					a.mu.Lock()
+					a.windowVisible = true
+					a.lastPingCheck = time.Time{}
+					a.mu.Unlock()
 					if a.ctx != nil {
 						runtime.WindowShow(a.ctx)
 						runtime.WindowUnminimise(a.ctx)
@@ -1079,8 +1090,16 @@ func (a *App) Connect(mode string) (string, error) {
 
 			if _, err := net.InterfaceByName("aetheria-tun"); err == nil {
 				ifaceConfirmed = true
+				if hasCoreTun {
+					tunReady = true
+					break
+				}
 				tunReady = true
-				break
+				// Give core a brief window to log TUN listening so routes are installed
+				// before netsh configures DNS.
+				if time.Until(tunDeadline) < 9000*time.Millisecond {
+					break
+				}
 			}
 
 			if hasCoreTun && time.Until(tunDeadline) < 9500*time.Millisecond {
@@ -1110,32 +1129,29 @@ func (a *App) Connect(mode string) (string, error) {
 			a.appendCoreLog("debug", "[!] WebRTC and TUN core active, but aetheria-tun adapter is not detected by OS. Capture and tunnel continue.")
 		}
 
-		go func(seq uint64) {
-			a.mu.Lock()
-			cancelled := a.connectSeq != seq
-			a.mu.Unlock()
-			if cancelled {
-				return
-			}
+		// Configure DNS before reporting connected so the tunnel works immediately
+		// instead of stalling at 0.0 KB/s until async netsh finishes.
+		var dnsErr error
+		for attempt := 0; attempt < 3; attempt++ {
 			c1 := exec.Command("netsh", "interface", "ip", "set", "dns", "name=aetheria-tun", "source=static", "address=1.1.1.1")
 			c1.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
-			if err := c1.Run(); err != nil {
-				a.appendCoreLog("stderr", fmt.Sprintf("[!] Failed to set primary DNS on aetheria-tun: %v", err))
-				return
+			if dnsErr = c1.Run(); dnsErr == nil {
+				break
 			}
-
-			a.mu.Lock()
-			cancelled = a.connectSeq != seq
-			a.mu.Unlock()
-			if cancelled {
-				return
-			}
+			time.Sleep(250 * time.Millisecond)
+		}
+		if dnsErr != nil {
+			a.appendCoreLog("stderr", fmt.Sprintf("[!] Failed to set primary DNS on aetheria-tun: %v", dnsErr))
+		} else {
 			c2 := exec.Command("netsh", "interface", "ip", "add", "dns", "name=aetheria-tun", "address=8.8.8.8", "index=2")
 			c2.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 			if err := c2.Run(); err != nil {
 				a.appendCoreLog("stderr", fmt.Sprintf("[!] Failed to set secondary DNS on aetheria-tun: %v", err))
 			}
-		}(curSeq)
+		}
+		flushCmd := exec.Command("ipconfig", "/flushdns")
+		flushCmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		_ = flushCmd.Run()
 
 		probeClient := &http.Client{
 			Timeout: 1200 * time.Millisecond,
@@ -1234,6 +1250,8 @@ func (a *App) Connect(mode string) (string, error) {
 	}
 	a.isConnecting = false
 	a.reconnectAttempts = 0
+	a.lastPingCheck = time.Time{}
+	a.currPing = 0
 	if a.connectedSince.IsZero() {
 		a.connectedSince = time.Now()
 	}
@@ -1304,19 +1322,25 @@ func (a *App) GetStatus() Status {
 		UpSpeed:       a.currUp,
 		DownBps:       a.currDownBps,
 		UpBps:         a.currUpBps,
-		Ping:          0,
+		Ping:          a.currPing,
 		Runtime:       runtimeStr,
 		LastError:     a.lastError,
 	}
 }
 
 func (a *App) MinimizeWindow() {
+	a.mu.Lock()
+	a.windowVisible = false
+	a.mu.Unlock()
 	if a.ctx != nil {
 		runtime.WindowHide(a.ctx)
 	}
 }
 
 func (a *App) CloseWindow() {
+	a.mu.Lock()
+	a.windowVisible = false
+	a.mu.Unlock()
 	if a.ctx != nil {
 		runtime.WindowHide(a.ctx)
 	}
@@ -1401,9 +1425,26 @@ func (a *App) telemetryLoop() {
 		a.lastCheck = now
 
 		connected, _ := a.checkTunnelStatusLocked()
+		shouldPing := connected && a.windowVisible && !a.pingInFlight && now.Sub(a.lastPingCheck) >= 4*time.Second
+		if shouldPing {
+			a.pingInFlight = true
+			a.lastPingCheck = now
+		} else if !connected {
+			a.currPing = 0
+		}
 		statusItem := a.trayStatusItem
 		toggleItem := a.trayToggleItem
 		a.mu.Unlock()
+
+		if shouldPing {
+			go func() {
+				ms := measureTunnelPing()
+				a.mu.Lock()
+				a.currPing = ms
+				a.pingInFlight = false
+				a.mu.Unlock()
+			}()
+		}
 
 		if statusItem != nil && toggleItem != nil {
 			if connected {
@@ -1415,6 +1456,58 @@ func (a *App) telemetryLoop() {
 			}
 		}
 	}
+}
+
+func measureTunnelPing() int {
+	client := &http.Client{
+		Timeout: 1800 * time.Millisecond,
+		Transport: &http.Transport{
+			DisableKeepAlives: true,
+		},
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+
+	// Measure HTTP request-to-first-response-byte RTT rather than bare TCP dial:
+	// on Windows sing-tun accepts TCP locally in ~1ms before the remote handshake finishes.
+	targets := []string{
+		"http://1.1.1.1/cdn-cgi/trace",
+		"http://1.0.0.1/cdn-cgi/trace",
+	}
+	for _, target := range targets {
+		var reqSent time.Time
+		var rtt time.Duration
+		trace := &httptrace.ClientTrace{
+			WroteRequest: func(_ httptrace.WroteRequestInfo) {
+				reqSent = time.Now()
+			},
+			GotFirstResponseByte: func() {
+				if !reqSent.IsZero() {
+					rtt = time.Since(reqSent)
+				}
+			},
+		}
+		req, err := http.NewRequestWithContext(httptrace.WithClientTrace(context.Background(), trace), http.MethodGet, target, nil)
+		if err != nil {
+			continue
+		}
+		req.Header.Set("Connection", "close")
+		resp, err := client.Do(req)
+		if err != nil {
+			continue
+		}
+		_, _ = io.Copy(io.Discard, resp.Body)
+		_ = resp.Body.Close()
+		if rtt > 0 {
+			ms := int(rtt.Milliseconds())
+			if ms < 1 {
+				ms = 1
+			}
+			return ms
+		}
+	}
+	return 0
 }
 
 func getTunBytes() (uint64, uint64) {
