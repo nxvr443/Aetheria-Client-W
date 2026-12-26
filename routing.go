@@ -1050,6 +1050,9 @@ func generateRuntimeYAML(profile *Profile, mode string, cfg RoutingConfig, resol
 	}
 	if profile.Obfs != "" {
 		sb.WriteString(fmt.Sprintf("obfs:\n  type: %s\n", strconv.Quote(profile.Obfs)))
+		if strings.EqualFold(profile.Obfs, "webrtc") {
+			sb.WriteString("  backupPortRange: \"20000-20999\"\n")
+		}
 	}
 	sb.WriteString("tls:\n")
 	if profile.SNI != "" {
